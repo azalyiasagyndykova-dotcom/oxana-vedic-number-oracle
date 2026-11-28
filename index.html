@@ -212,6 +212,7 @@ svg.wheel{width:100%;height:auto}
     <button class="btn ghost sm" id="dlHtml" data-t="dlHtml">⬇ Книга для чтения (HTML)</button>
     <button class="btn ghost sm hidden" id="dlFc" data-t="dlFc">⬇ Прогноз отдельно</button>
     <button class="btn ghost sm hidden" id="dlBr" data-t="dlBr">⬇ Личный бренд отдельно</button>
+    <select class="btn ghost sm" id="dlSec" style="max-width:260px"></select>
   </div>
   <div class="wrap"><div class="chips" id="chips"></div></div></div>
   <div class="wrap">
@@ -1821,8 +1822,10 @@ function renderReading(){
   const secs=sections();
   $("#chips").innerHTML=secs.map((s,i)=>`<button class="chip ${S.texts[s.id]?"done":""}" data-s="${s.id}">${esc(s.t)}</button>`).join("");
   $$("#chips .chip").forEach(c=>c.onclick=()=>{const d=$("#sec_"+c.dataset.s);d.open=true;d.scrollIntoView({behavior:"smooth"});});
-  $("#secs").innerHTML=(ty==="codes"?codeCalcHtml():"")+secs.map((s,i)=>`<details class="sec" id="sec_${s.id}" ${i===0?"open":""}><summary><span class="n">${i+1}</span><span class="t">${esc(s.t)}</span><span class="st" id="st_${s.id}">${S.texts[s.id]?"✦ "+t("ready"):""}</span></summary><div class="body">${enHtml(s)}${(S.texts[s.id]||libText(s.id))&&!s.html&&s.id!=="reco"?"":baseHtml(s)}<div class="deep" id="deep_${s.id}">${md(S.texts[s.id]||libText(s.id))}</div><div class="gen aiOnly"><button class="btn sm" data-gen="${s.id}">${S.texts[s.id]?t("regen"):t("deepen")}</button></div></div></details>`).join("");
+  $("#secs").innerHTML=(ty==="codes"?codeCalcHtml():"")+secs.map((s,i)=>`<details class="sec" id="sec_${s.id}" ${i===0?"open":""}><summary><span class="n">${i+1}</span><span class="t">${esc(s.t)}</span><span class="st" id="st_${s.id}">${S.texts[s.id]?"✦ "+t("ready"):""}</span></summary><div class="body">${enHtml(s)}${(S.texts[s.id]||libText(s.id))&&!s.html&&s.id!=="reco"?"":baseHtml(s)}<div class="deep" id="deep_${s.id}">${md(S.texts[s.id]||libText(s.id))}</div><div style="text-align:center;margin:14px 0 4px"><button class="btn gold sm" data-dl="${s.id}">⬇ ${esc(L3("Скачать этот раздел (PDF)","Download this section (PDF)","Осы бөлімді жүктеу (PDF)"))}</button></div><div class="gen aiOnly"><button class="btn sm" data-gen="${s.id}">${S.texts[s.id]?t("regen"):t("deepen")}</button></div></div></details>`).join("");
   $$("[data-gen]").forEach(b=>b.onclick=()=>genSection(b.dataset.gen,true));
+  $$("[data-dl]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();exportPdf([b.dataset.dl],"sec:"+b.dataset.dl);});
+  const ds=$("#dlSec"); if(ds){ds.innerHTML=`<option value="">⬇ ${esc(L3("Скачать раздел отдельно…","Download one section…","Бөлімді бөлек жүктеу…"))}</option>`+secs.map(s=>`<option value="${s.id}">${esc(s.t)}</option>`).join("");ds.value="";ds.onchange=()=>{const v=ds.value;ds.value="";if(v)exportPdf([v],"sec:"+v);};}
   const cc=$("#ccIn"); if(cc) cc.oninput=()=>{const v=txtCode(cc.value);$("#ccOut").textContent=v==null?"—":v;};
   $("#dlFc").classList.toggle("hidden",ty!=="adult"); $("#dlBr").classList.toggle("hidden",ty!=="adult");
   updProg(); aiAvail();
@@ -1973,7 +1976,7 @@ function bookHtml(filterIds){
    <div class="orn">✦ ✦ ✦</div><div class="nm">${esc(clientTitle())}</div><div class="dt">${esc(clientDate())}</div></div>
    <div class="bt"><b>${AUTHOR}</b>${i?esc(i):""}</div></div>`;
   h+=`<div class="pg pb"><h2>${esc(t("aboutH"))}</h2><div class="orn">✦</div><div class="letter">${t("aboutTxt")}</div><h2 style="margin-top:30px">${esc(t("whatH"))}</h2><div class="letter">${t("whatTxt")}</div>
-   <h2 style="margin-top:30px">${esc(t("toc"))}</h2><ol class="toc">${secs.map(s=>`<li>${esc(s.t)}</li>`).join("")}</ol></div>`;
+   ${secs.length>1?`<h2 style="margin-top:30px">${esc(t("toc"))}</h2><ol class="toc">${secs.map(s=>`<li>${esc(s.t)}</li>`).join("")}</ol>`:""}</div>`;
   h+=`<div class="pg pb"><h2>${esc(L3("Ваша матрица","Your matrix","Сіздің матрицаңыз"))}</h2><div style="width:520px;margin:10px auto">${svgMatrix(S.M)}</div><table class="kv">${$("#kv").innerHTML}</table></div>`;
   let grp="",glen=0;const flush=()=>{if(grp){h+=`<div class="pg pb">${grp}</div>`;grp="";glen=0;}};
   secs.forEach((s,n)=>{const part=`<div class="orn">✦ ${n+1} ✦</div><h2>${esc(s.t)}</h2>${enHtml(s)}${s.html?s.html:((S.texts[s.id]||libText(s.id))&&s.id!=="reco"?"":baseHtml(s))}${s.id==="reco"&&S.texts[s.id]?recoHtml():""}<div>${md(S.texts[s.id]||libText(s.id))}</div>`;const L=String(S.texts[s.id]||libText(s.id)).length+(s.html?String(s.html).length/4:0);
@@ -1983,8 +1986,10 @@ function bookHtml(filterIds){
   return h;
 }
 function fileName(ext,suffix){
-  const f=S.form, w=(FILEWORD[LANG]||FILEWORD.ru)[suffix||S.type];
+  const f=S.form;
   const clean=s=>String(s||"").trim().replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g,"_");
+  let w=(FILEWORD[LANG]||FILEWORD.ru)[suffix||S.type];
+  if(suffix&&String(suffix).startsWith("sec:")){const sc=sections().find(x=>x.id===suffix.slice(4));w=clean(String(sc?sc.t:suffix.slice(4)).replace(/[^\p{L}\p{N}\s\-]+/gu," ")).replace(/_+/g,"_").replace(/^_|_$/g,"");}
   const base=S.type==="compat"?`${clean(f.name)}_${fmtDate(S.d1)}_и_${clean(f.name2)}_${fmtDate(S.d2)}`:`${clean(f.name)}_${fmtDate(S.d1)}`;
   return `${base}_${w}.${ext}`.replace("_и_",LANG==="en"?"_and_":LANG==="kz"?"_және_":"_и_");
 }
