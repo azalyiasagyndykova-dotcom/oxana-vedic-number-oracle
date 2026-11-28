@@ -165,13 +165,13 @@ footer b{color:var(--tx);font:600 22px "Cormorant Garamond"}
 .bk .nums span{border:1px solid #e3d6ee;background:#faf5ff;color:#4b2a6b}
 .bk .bar .tr{background:#efe6f6}
 .bk .pcb{border:1px solid #eadff2;border-radius:14px;padding:14px 16px;margin:10px 0;background:#fcf8ff}
-@media (max-width:700px){.hero{grid-template-columns:1fr}.hero .col{display:none}.pair,.blocks{grid-template-columns:1fr}.about{grid-template-columns:1fr;text-align:center}.avatar{margin:0 auto}.bar{grid-template-columns:96px 1fr 40px;font-size:13px}input.big{font-size:22px}}
+@media (max-width:700px){header .btn.sm{padding:8px 11px;font-size:12.5px}.hero{grid-template-columns:1fr}.hero .col{display:none}.pair,.blocks{grid-template-columns:1fr}.about{grid-template-columns:1fr;text-align:center}.avatar{margin:0 auto}.bar{grid-template-columns:96px 1fr 40px;font-size:13px}input.big{font-size:22px}}
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
 <header><div class="wrap"><div class="logo" onclick="go('intro')">Чакроанализ<small>Azaliya Sayn</small></div>
-<a class="btn wa sm" id="waTop" target="_blank" rel="noopener">WhatsApp</a></div></header>
+<div style="display:flex;gap:8px"><button class="btn ghost sm" onclick="toMatrix()">🔮 Матрица</button><a class="btn wa sm" id="waTop" target="_blank" rel="noopener">WhatsApp</a></div></div></header>
 
 <!-- INTRO -->
 <div id="vIntro">
@@ -253,7 +253,7 @@ footer b{color:var(--tx);font:600 22px "Cormorant Garamond"}
 <footer>
  <b>Автор: Azaliya Sayn</b><br>Нумеролог и энергетический проводник<br>
  <a href="https://www.instagram.com/azalyiasayn" target="_blank" rel="noopener">Instagram: @azalyiasayn</a> · <a id="waFoot" target="_blank" rel="noopener">WhatsApp: +7 705 137 99 67</a><br>
- <a href="https://matrica-sudby-eight.vercel.app" target="_blank" rel="noopener">Калькулятор Матрицы Судьбы</a>
+ <a href="#" onclick="event.preventDefault();toMatrix()">Калькулятор Матрицы Судьбы</a>
  <p style="font-size:12px;margin-top:14px">Разбор не является медицинской диагностикой. При симптомах в теле обращайся к врачу.</p>
 </footer>
 
@@ -819,6 +819,9 @@ function md(t){
 }
 const wa=t=>"https://wa.me/"+WA+(t?"?text="+encodeURIComponent(t):"");
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const INFRAME=(()=>{try{return window.parent!==window;}catch(e){return true;}})();
+function toMatrix(){if(INFRAME){parent.postMessage({type:"chkClose"},"*");}else location.href="/";}
+window.addEventListener("message",e=>{const d=e.data||{};if(d.type==="chkPrefill"){if(d.dob){$("#dob").value=d.dob;}if(d.name){$("#nm").value=d.name;}}});
 function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500);}
 
 /* ================= ЗВЁЗДЫ И ПОЯВЛЕНИЕ ================= */
@@ -941,7 +944,7 @@ function medHtml(pdf){const w=RES.weak,s=RES.strong;return `<div class="lbl">М�
  <ol><li><b>Утро:</b> практика для ${w.n} (описана в её разделе) — 10–15 минут.</li><li><b>День:</b> одна аффирмация ${w.n} вслух 7 раз и одно действие из «Рекомендаций».</li><li><b>Вечер:</b> медитация на звук ${w.hz} Гц или мантру ${w.mantra}, затем 3 благодарности за день.</li><li><b>Раз в неделю:</b> практика ${s.n}, чтобы наполнить ресурс.</li></ol>
  ${pdf?`<p>Медитации от Азалии: ${MED_LINK}</p>`:`<div class="btns"><a class="btn sm" href="${MED_LINK}" target="_blank" rel="noopener">🎧 Медитации от Азалии</a><a class="btn ghost sm" href="${yt(w.med)}" target="_blank" rel="noopener">▶ Медитация на ${w.n}</a><a class="btn ghost sm" href="${yt("медитация очищение всех чакр")}" target="_blank" rel="noopener">▶ Все 7 чакр</a></div>`}`;}
 function endHtml(){return `<div class="lbl">От Азалии</div><h2>Всё понятно?</h2><p>${esc(RES.name)}, ты прошёл(а) глубокий путь по своим чакрам. Если что-то осталось непонятным — нажми «Не всё понятно», и я объясню по-другому, проще. А ещё мне очень интересно, что тебе больше всего откликнулось.</p>
- <div class="btns"><button class="btn sm" onclick="openChat('Всё понятно')">Да, всё понятно ✨</button><button class="btn ghost sm" onclick="openChat('Не всё понятно')">Не всё понятно</button><a class="btn wa sm" href="${wa("Здравствуйте, Азалия! Я сделал(а) Чакроанализ ("+RES.name+", "+RES.dob+"). Хочу личную консультацию.")}" target="_blank" rel="noopener">Личная консультация</a></div>`;}
+ <div class="btns"><button class="btn sm" onclick="openChat('Всё понятно')">Да, всё понятно ✨</button><button class="btn ghost sm" onclick="openChat('Не всё понятно')">Не всё понятно</button><a class="btn wa sm" href="${wa("Здравствуйте, Азалия! Я сделал(а) Чакроанализ ("+RES.name+", "+RES.dob+"). Хочу личную консультацию.")}" target="_blank" rel="noopener">Личная консультация</a><button class="btn ghost sm" onclick="toMatrix()">🔮 Рассчитать Матрицу Судьбы</button></div>`;}
 function showRes(){
   RES.used=new Set();
   $("#scan").classList.add("hidden");$("#vRes").classList.remove("hidden");scrollTo({top:0});
@@ -1005,7 +1008,7 @@ function answer(raw){
   if(i>=0&&!/аффирм|медит|книг|питан|йог/.test(q)){botSay(chAnswer(i),["Объясни проще","Аффирмации для меня","Медитации"]);return;}
   if(/что такое чакр|чакры это|зачем чакр|как влия/.test(q)){botSay(`Чакры — это 7 энергетических центров вдоль позвоночника, от копчика до макушки. Каждый питает свою сферу жизни:<ul>${CHK.map(c=>`<li><b>${c.n}</b> — ${esc(c.theme)}</li>`).join("")}</ul><p>Когда чакра наполнена — сфера складывается легко. Когда ослаблена — повторяются одни и те же проблемы, а тело подаёт сигналы. Хорошая новость: чакры можно наполнить практиками, питанием, мыслями и движением.</p>`,["Как считается разбор?","Рассчитать мои чакры"]);return;}
   if(/как счита|метод|расчет|расчёт|откуда|процент/.test(q)){botSay(`Я считаю по методу <b>карты здоровья Матрицы Судьбы</b>. Из даты рождения строится матрица — 22 энергии (арканы). Для каждой чакры берутся три числа: <b>тело</b>, <b>энергия</b> и <b>эмоции</b> (их сумма). Чем гармоничнее тело и энергия, тем выше баланс чакры. Твоё имя, ответы о теле и о том, что хочешь изменить, уточняют результат.`,RES?["Моя слабая чакра","Моя сильная чакра"]:["Рассчитать мои чакры"]);return;}
-  if(/матриц/.test(q)){botSay(`<b>Матрица Судьбы</b> — это метод, который по дате рождения показывает 22 энергии в твоей жизни: характер, таланты, деньги, отношения, кармические задачи и предназначение. Чакроанализ — её часть: карта здоровья и энергии. Полную Матрицу Судьбы можно рассчитать на сайте Азалии:<p><a class="btn sm" href="https://matrica-sudby-eight.vercel.app" target="_blank" rel="noopener">Калькулятор Матрицы Судьбы</a></p>`);return;}
+  if(/матриц/.test(q)){botSay(`<b>Матрица Судьбы</b> — это метод, который по дате рождения показывает 22 энергии в твоей жизни: характер, таланты, деньги, отношения, кармические задачи и предназначение. Чакроанализ — её часть: карта здоровья и энергии. Полную Матрицу Судьбы можно рассчитать на сайте Азалии:<p><button class="btn sm" onclick="toMatrix()">🔮 Калькулятор Матрицы Судьбы</button></p>`);return;}
   const tgt=i>=0?[CHK[i]]:RES?[RES.weak,RES.strong]:[];
   if(/аффирм/.test(q)){const list=tgt.length?tgt:CHK;botSay(`Вот твои аффирмации 💜 Повторяй каждую 7 раз вслух утром и вечером, 21 день, медленно и с чувством:${list.map(c=>`<p><b>${c.n}</b></p>${c.af.map(a=>`<blockquote>${esc(a)}</blockquote>`).join("")}`).join("")}${RES&&i<0&&ARCRU[RES.weak.em]?`<p><b>Личная — по твоей энергии «${esc(arcN(RES.weak.em))}»:</b></p><blockquote>${esc(ARCRU[RES.weak.em][4])}</blockquote>`:""}`,["Практика на сегодня","Медитации"]);return;}
   if(/медит/.test(q)){const list=tgt.length?tgt:CHK;botSay(`Медитации:<p><a class="btn sm" href="${MED_LINK}" target="_blank" rel="noopener">🎧 Медитации от Азалии</a></p>${list.map(c=>`<p><b>${c.n}</b> — мантра ${esc(c.mantra)}, звук ${c.hz} Гц<br><a href="${yt(c.med)}" target="_blank" rel="noopener">▶ Медитация на YouTube</a> · <a href="${yt(c.hz+" Гц медитация")}" target="_blank" rel="noopener">▶ ${c.hz} Гц</a></p>`).join("")}<p>Лучшее время — утром до телефона или вечером перед сном, 10–20 минут, в тишине и с прямой спиной.</p>`);return;}
@@ -1076,6 +1079,7 @@ async function exportPdf(){
     const blob=pdf.output("blob");host.innerHTML="";busy.classList.remove("on");scrollTo(0,prevY);
     const clean=s=>String(s).trim().replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g,"_");
     const fn=`${clean(RES.name)}_${RES.dob}_Чакроанализ.pdf`;
+    if(INFRAME){parent.postMessage({type:"chkSave",name:fn,blob},"*");toast("Разбор готов ✨");return;}
     const dl=await (window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null)).catch(()=>null);
     if(dl){try{await dl.save({filename:fn,data:blob});toast("Разбор скачан ✨");}catch(e){toast(e&&e.code==="declined"?"Скачивание отменено":"Не удалось скачать");}return;}
     const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
