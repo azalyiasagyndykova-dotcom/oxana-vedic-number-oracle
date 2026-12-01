@@ -165,6 +165,7 @@ svg.wheel{width:100%;height:auto}
 .bk .en span{background:#f4ecf7}
 .bk .letter{font-family:'Cormorant Garamond',serif;font-size:20px;line-height:1.6}
 .bk table.kv{font-size:13.5px}
+.qchips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 8px}.qc{all:unset;cursor:pointer;font-size:13.5px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper)}.qc.on{background:#4b2a6b;color:#fff;border-color:#4b2a6b}
 </style>
 </head>
 <body>
@@ -253,7 +254,7 @@ svg.wheel{width:100%;height:auto}
 <script>
 /* ================= CONFIG ================= */
 const AUTHOR = "Azaliya Sayn";
-const INSTAGRAM = "";            // ← ник в Instagram, например "@azaliya_sayn"
+const INSTAGRAM = "@azalyiasayn";            // ← ник в Instagram, например "@azaliya_sayn"
 function insta(){ let s=""; try{s=localStorage.getItem("az_insta")||"";}catch(e){} return INSTAGRAM||s; }
 
 /* ================= I18N ================= */
@@ -1659,7 +1660,53 @@ function graphsOwn(k){const g=k.g,ag=k.age,i=Math.min(6,Math.floor(ag/12)),f=g.f
   const life=String(g.life).split("").map(Number),li=Math.min(life.length-1,Math.floor(ag/7)),le=life[li];
   return `**Сейчас (${i*12}–${i*12+12} лет):** ${st(f,w)}.\n\n**Следующие 12 лет:** ${st(nf,nw)}.\n\n**Жизненная энергия сейчас — ${le} из 9.** ${le>=6?"Энергии много: время для больших проектов и смелых шагов.":le>=3?"Энергия средняя: распределяй силы и чередуй работу с отдыхом.":"Энергии мало: восстанавливайся, береги здоровье, не бери лишних обязательств."}`+
   (g.yearG&&g.yearG.length?`\n\n**Год по месяцам (начиная с месяца рождения, по 2 месяца на цифру):** ${g.yearG.map((v,j)=>`${j*2+1}–${j*2+2}-й месяц: ${v>=6?"подъём":v>=3?"ровно":"спад"}`).join(" · ")}.`:"");}
-function libText(id){if(id==="sex"&&S.M)return sxText(S.M);if(!LIBCACHE)LIBCACHE=libAll();let t=LIBCACHE[id]||"";
+/* ================= ОТВЕТЫ НА ВОПРОСЫ АНКЕТЫ (без ИИ) ================= */
+const ANS_TOPICS=[
+ ["money",/деньг|финанс|долг|кредит|доход|зарплат|заработ|бедн|нищ|ипотек|бизнес|клиент|продаж|прибыл|не хватает/i,"money","mo","Деньги"],
+ ["love",/отношен|любов|муж|жена|парен|девушк|партн|брак|развод|измен|ревн|одинок|одна|один|свидан|семь[яи]|расста/i,"love","lo","Отношения"],
+ ["health",/болит|боль|здоров|устал|усталост|сил нет|нет сил|сон|бессон|давлен|голов|спин|желуд|вес|похуд|депресс|апати|тревог|паник|нерв/i,"E","he","Здоровье и силы"],
+ ["purpose",/предназнач|смысл|куда двигат|не знаю,? чем|кем быть|призвани|работ|професс|карьер|дело|реализ|не понимаю/i,"personal","pu","Предназначение и дело"],
+ ["self",/уверен|страх|боюсь|стесн|самооцен|не верю в себя|сомнева|прокрастин|лень|выгор|проявл|блог|инстаграм|показыва/i,"A","m","Уверенность и проявленность"],
+ ["family",/мам|пап|родител|род[ау ]|свекр|тёщ|брат|сестр|бабушк|дедушк/i,"F","ro","Род и родители"],
+ ["child",/ребён|ребен|дет[иья]|сын|доч|школ|учёб|учеб|воспит|капризн|истерик/i,"A","ch","Дети и воспитание"]];
+const ANS_DEF={pain:"health",change:"purpose",love:"love",money:"money",work:"purpose",traits:"child",family:"family",goal:"purpose",biz:"money",aud:"self",block:"self",wish:"purpose"};
+const ANS_ACT={money:"Запиши, сколько ты хочешь зарабатывать через год, и одно действие, которое сделаешь на этой неделе: поднять цену, написать трём потенциальным клиентам или закрыть один маленький долг.",
+ love:"На этой неделе скажи близкому человеку одну правду о своих чувствах и одну благодарность. Если ты одна(один) — запиши, каким должен быть твой партнёр, и проверь, какой ты сам(а) становишься рядом с таким человеком.",
+ health:"Начни с базы: сон до 23:00, вода, прогулка 30 минут в день. Тело откликается на заботу быстрее, чем кажется. При симптомах обязательно сходи к врачу.",
+ purpose:"Выпиши 10 дел, в которых ты теряешь счёт времени. Выбери одно и уделяй ему по 30 минут в день 21 день — так проявляется предназначение.",
+ self:"Каждый вечер записывай 3 вещи, которые у тебя получились сегодня. Раз в неделю делай одно маленькое действие из зоны страха — уверенность растёт из опыта.",
+ family:"Напиши письмо родителю (отправлять не нужно): за что ты благодаришь и что отпускаешь. Сила рода приходит, когда мы принимаем родителей такими, какие они есть.",
+ child:"Проводи с ребёнком 15 минут в день без телефона — только его игра и его правила. Это наполняет его больше любых подарков."};
+const ANS_SUB=[[/ревн/i,"Ревность — это страх потерять. Договоритесь о прозрачности (где вы, с кем) и каждый день говорите партнёру, что он(а) для вас важен(на)."],
+ [/ссор|скандал|конфликт|руга/i,"Правило для ссор: говорить о своих чувствах («мне больно, когда…»), а не обвинять; брать паузу 20 минут, если эмоции зашкаливают; мириться до сна."],
+ [/измен/i,"После измены доверие возвращается только через честность и время. Решение остаться или уйти — твоё; важно принять его из любви к себе, а не из страха."],
+ [/развод|расста/i,"Расставание — это конец одной главы, а не жизни. Дай себе время прожить чувства, опирайся на близких и не принимай резких решений в первые недели."],
+ [/долг|кредит/i,"С долгами работает правило снежного кома: закрывай сначала самый маленький, а освободившиеся деньги направляй на следующий. Новых кредитов не бери."],
+ [/не задержива|утека|трачу/i,"Чтобы деньги задерживались: в день дохода откладывай 10% и не трогай их — так формируется денежная подушка."],
+ [/клиент|продаж/i,"Клиенты приходят к тем, кого видно: рассказывай о своей работе каждый день — пост, история, отзыв, кейс."],
+ [/устал|нет сил|выгор/i,"Усталость — сигнал, что ты отдаёшь больше, чем получаешь. Выпиши, что тебя наполняет, и делай хотя бы одно из этого каждый день."],
+ [/страх|боюсь|тревог/i,"Со страхом помогает простое упражнение: запиши худший сценарий, затем — что ты сделаешь, если он случится. Страх уменьшается, когда у него появляется план."],
+ [/одинок|нет партн|одна|один/i,"Чтобы впустить любовь, освободи для неё место: время, пространство в доме и в сердце. Ходи туда, где тебе интересно, — там встречаются «твои» люди."]];
+function ansExcerpt(t,n){const lines=String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);return lines.slice(0,n||2).join("\n");}
+function answersText(){
+  const f=S.form,ty=S.type,M=S.M||{},qs=(Q[LANG]||Q.ru)[ty]||[],usedT=new Set(),out=[];
+  qs.forEach(([k,q])=>{const a=String(f["q_"+k]||"").trim();if(!a)return;
+    let tops=ANS_TOPICS.filter(t=>t[1].test(a)).map(t=>t[0]);if(!tops.length)tops=[ANS_DEF[k]||"purpose"];
+    tops=tops.filter(t=>!usedT.has(t)).slice(0,2);
+    let h=`**${q}**\n\n> ${a.replace(/\n+/g," ")}`;
+    if(!tops.length){h+=`\n\n*Эта тема уже разобрана в ответе выше.*`;out.push(h);return;}
+    const hasP=/муж|жена|парен|партн|девушк|супруг/i.test(a), subs=ANS_SUB.filter(x=>x[0].test(a)).map(x=>x[1]).filter(x=>!usedT.has(x));subs.forEach(x=>usedT.add(x));
+    tops.forEach((tp,ti)=>{usedT.add(tp);const T=ANS_TOPICS.find(x=>x[0]===tp),n=M[T[2]]||M.E||1,L=(LIB[n]||{}),A=((ARC[LANG]||ARC.ru)[n]||[]);
+      let ex=ansExcerpt(L[T[3]]||L.e,3);if(hasP)ex=ex.split("\n").filter(l=>!/Где встречать|Тебе нужен партнёр/.test(l)).join("\n");
+      const lc=x=>{x=String(x||"").replace(/\.$/,"");return x.charAt(0).toLowerCase()+x.slice(1);};
+      let act=ANS_ACT[tp];if(tp==="love"&&hasP)act=act.split(" Если ты одна")[0];
+      h+=`\n\n**${T[4]}: что показывает твоя матрица.** За эту сферу отвечает энергия **${n} «${A[0]||""}»**.${A[1]?` В плюсе она даёт: ${lc(A[1])}.`:""}${A[2]?` Когда энергия в минусе, появляются ${lc(A[2])} — именно это часто стоит за тем, что ты описываешь.`:""}`+
+        (ex?`\n\n${ex}`:"")+`\n\n**Что делать уже сейчас:** ${act}`+(ti===0&&subs.length?"\n\n"+subs.map(x=>"- "+x).join("\n"):"")+(A[4]?`\n\n> ${A[4]}`:"");});
+    out.push(h);});
+  if(!out.length) return "";
+  return `Ты поделился(-ась) тем, что для тебя сейчас важно. Вот мои ответы — по твоей матрице и с конкретными шагами.\n\n`+out.join("\n\n---\n\n");
+}
+function libText(id){if(id==="answers")return answersText();if(id==="sex"&&S.M)return sxText(S.M);if(!LIBCACHE)LIBCACHE=libAll();let t=LIBCACHE[id]||"";
   if(S.type==="childname"||(S.type==="business"&&["comp","cname","addr","founders","staff","magic"].includes(id))){const x=extraCourse(id);return [t,x].filter(Boolean).join("\n\n");}
   if(S.type==="compat"&&id==="numpair") return [t,cpNumpair()].filter(Boolean).join("\n\n");
   if(courseOn()){const sec=sections().find(x=>x.id===id);let c="";
@@ -1822,12 +1869,22 @@ function renderForm(){
     }
   }
   h+=`<hr class="g"><h3 style="font-size:22px">${t("qH")}</h3>`;
-  (Q[LANG]||Q.ru)[ty].forEach(([k,q])=>{h+=`<label class="f">${esc(q)}</label><textarea class="inp" data-k="q_${k}">${esc(S.form["q_"+k]||"")}</textarea>`;});
+  const QQ={pain:["Не хватает денег","Проблемы в отношениях","Нет сил, усталость","Не понимаю, куда двигаться","Страхи и неуверенность","Здоровье","Конфликты с родными"],
+    change:["Доход","Отношения","Работа / своё дело","Уверенность в себе","Здоровье","Найти предназначение"],
+    love:["Всё хорошо","Ссоры и обиды","Нет партнёра","Сложно доверять","Расставание / развод"],
+    money:["Не хватает денег","Есть долги или кредиты","Деньги не задерживаются","Мало клиентов","Хочу зарабатывать больше"],
+    work:["Работаю по найму","Свой бизнес","Хочу своё дело","Не знаю, чем заниматься","В декрете"],
+    goal:["Создать семью","Увеличить доход","Открыть своё дело","Рождение ребёнка","Переезд","Здоровье"],
+    block:["Страх осуждения","Стеснение","Нет времени","Не знаю, о чём говорить"],
+    wish:["Больше денег","Любовь и семья","Здоровье","Найти себя"]};
+  (Q[LANG]||Q.ru)[ty].forEach(([k,q])=>{h+=`<label class="f">${esc(q)}</label>`+(LANG==="ru"&&QQ[k]?`<div class="qchips">${QQ[k].map(o=>`<button type="button" class="qc" data-qk="q_${k}">${esc(o)}</button>`).join("")}</div>`:"")+`<textarea class="inp" data-k="q_${k}" placeholder="${esc(L3("Можно выбрать варианты выше или написать своими словами","Write in your own words","Өз сөзіңізбен жазыңыз"))}">${esc(S.form["q_"+k]||"")}</textarea>`;});
   h+=`<hr class="g"><label class="f">${t("instaSet")}</label><input class="inp" id="instaInp" placeholder="@instagram" value="${esc(insta())}" ${INSTAGRAM?"disabled":""}>`;
   $("#formBody").innerHTML=h; $("#formErr").textContent="";
   $$("#formBody [data-k]").forEach(e=>e.oninput=()=>{
     if(e.classList.contains("dt")){let d=e.value.replace(/\D/g,"").slice(0,8);let o=d.slice(0,2);if(d.length>2)o+="."+d.slice(2,4);if(d.length>4)o+="."+d.slice(4);e.value=o;}
     S.form[e.dataset.k]=e.value;});
+  $$("#formBody .qc").forEach(b=>{const ta=$(`#formBody textarea[data-k="${b.dataset.qk}"]`),has=()=>String(ta.value).split(/;\s*/).map(x=>x.trim()).includes(b.textContent);b.classList.toggle("on",has());
+    b.onclick=()=>{let parts=String(ta.value).split(/;\s*/).map(x=>x.trim()).filter(Boolean);if(has())parts=parts.filter(x=>x!==b.textContent);else parts.push(b.textContent);ta.value=parts.join("; ");S.form[b.dataset.qk]=ta.value;b.classList.toggle("on",has());};});
   $$("#formBody [data-seg]").forEach(g=>g.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;S.form[g.dataset.seg]=b.dataset.v;g.querySelectorAll("button").forEach(z=>z.classList.toggle("on",z===b));});
   const ii=$("#instaInp"); if(ii) ii.oninput=()=>{let v=ii.value.trim();try{localStorage.setItem("az_insta",v&&!v.startsWith("@")?"@"+v:v);}catch(e){} const i=insta();$("#ftInsta").textContent=i?("Instagram: "+i):"";};
 }
@@ -1852,7 +1909,10 @@ const L3=(ru,en,kz)=>LANG==="en"?en:LANG==="kz"?(kz||ru):ru;
 function sections(){
   const M=S.M,ty=S.type,yr=new Date().getFullYear();
   const e=(lbl,v)=>({l:lbl,v});
-  return enrich(sectionsRaw());
+  const L=enrich(sectionsRaw());
+  if(S.type!=="childname"&&((Q[LANG]||Q.ru)[S.type]||[]).some(([k])=>String(S.form["q_"+k]||"").trim()))
+    L.unshift({id:"answers",t:L3("Ответы на ваши вопросы","Answers to your questions","Сұрақтарыңызға жауаптар"),en:[],f:"answers"});
+  return L;
 }
 function sectionsRaw(){
   const M=S.M,ty=S.type,yr=new Date().getFullYear();
