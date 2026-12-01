@@ -143,7 +143,7 @@ svg.wheel{width:100%;height:auto}
 #busy.on{display:flex}
 #busy .progress{width:260px}
 .bk .reco-grid{grid-template-columns:1fr}
-.bk{width:794px;background:#fffdf9;color:#2b2233;font-family:'Manrope',sans-serif;font-size:14.5px;line-height:1.7}
+.bk{width:794px;background:#fffdf9;color:#2b2233;font-family:'Manrope',sans-serif;font-size:16.5px;line-height:1.75}
 .bk .pg{padding:64px 72px;position:relative}
 .bk .pb{page-break-before:always;break-before:page}
 .bk p,.bk li,.bk blockquote,.bk h4{page-break-inside:avoid;break-inside:avoid}
@@ -1494,7 +1494,20 @@ function libAll(){
 }
 function courseOn(){try{return localStorage.getItem("az_course")!=="0";}catch(e){return true;}}
 function introCut(t){t=String(t||"");const m=t.slice(40).search(/\(\d{1,2}\)|\n\s*\d{1,2}\s+[А-ЯЁ]{3,}|Аркан\s*\d|\n\s*\d{1,2}\s*(?:ЭНЕРГИЯ|Аркан)|\n\s*\d{1,2}\.\s+[А-ЯЁ]/);return m>=0?t.slice(0,40+m):t;}
-function courseClean(t){return String(t||"").replace(/\r/g,"").replace(/\n-{3}\n/g,"\n\n").replace(/[ \t]+/g," ").replace(/([^.!?:;»)\n])\n(?=[а-яёa-z0-9«(,–]|-(?!\s))/g,"$1 ").replace(/^\s*[•●▪]\s*/gm,"- ").replace(/\n{3,}/g,"\n\n").trim();}
+function deCaps(t){
+  const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+  t=String(t||"").replace(/(?:-[ \t]+){2,}-+/g," ").replace(/!{2,}/g,"!").replace(/\?{2,}/g,"?");
+  t=t.replace(/В (МИНУСЕ|ПЛЮСЕ)(?![А-ЯЁа-яё])\s*/g,(m,w)=>"\n\n**В "+w.toLowerCase()+":** ");
+  t=t.replace(/(^|\n|[.!?»]\s+)\s*(\d{1,2})\s+([А-ЯЁ]{3,}(?:[ -][А-ЯЁ]{2,})*)(?![А-ЯЁа-яё])\s*/g,(m,b,n,w)=>`${b.trim()}\n\n**${n} · ${cap(w.toLowerCase())}.** `);
+  t=t.replace(/[А-ЯЁ][А-ЯЁ«»"'.,:;!?–—\- ]{12,}[А-ЯЁ.!?»]/g,m=>{const letters=m.replace(/[^А-ЯЁ]/g,"");if(letters.length<10)return m;let x=m.toLowerCase();x=x.replace(/(^|[.!?]\s+)([а-яё])/g,(q,a,c)=>a+c.toUpperCase());return x;});
+  t=t.replace(/(?<![А-ЯЁа-яё])([А-ЯЁ]{5,})(?![А-ЯЁа-яё])/g,w=>w.charAt(0)+w.slice(1).toLowerCase());
+  /* убираем повторы одинаковых предложений */
+  {const seen=new Set();t=t.replace(/[^.!?\n]{40,}[.!?]/g,x=>{const k=x.replace(/[^а-яёa-z0-9]/gi,"").toLowerCase();if(seen.has(k))return "";seen.add(k);return x;}).replace(/[ \t]{2,}/g," ").replace(/\n[ \t]+/g,"\n");}
+  /* длинные абзацы делим на части по 2–4 предложения */
+  t=t.split(/\n{2,}/).map(p=>{if(p.length<650||/^\s*[-\d>|]/.test(p))return p;const sn=p.match(/[^.!?]+[.!?»)]+\s*|[^.!?]+$/g)||[p];let out=[],cur="";sn.forEach(x=>{if(cur.length+x.length>480&&cur.length>200){out.push(cur.trim());cur="";}cur+=x;});if(cur.trim())out.push(cur.trim());return out.join("\n\n");}).join("\n\n");
+  return t.replace(/\n{3,}/g,"\n\n").trim();
+}
+function courseClean(t){return deCaps(String(t||"").replace(/\r/g,"").replace(/\n-{3}\n/g,"\n\n").replace(/[ \t]+/g," ").replace(/([^.!?:;»)\n])\n(?=[а-яёa-z0-9«(,–]|-(?!\s))/g,"$1 ").replace(/^\s*[•●▪]\s*/gm,"- ").replace(/\n{3,}/g,"\n\n").trim());}
 /* ================= СОВМЕСТИМОСТЬ: только энергии пары и рекомендации ================= */
 const CP_KARM=[null,
 "В союзе стоит вопрос лидерства. Договоритесь, кто за что отвечает, — и в семье будет мир; борьба за власть разрушает близость.",
@@ -2285,33 +2298,44 @@ async function exportPdf(filterIds,suffix){
   const pdf=new J({unit:"mm",format:"a4",orientation:"portrait",compress:true});
   const W=794, k=210/W, TOP=16, BOT=18, USE=Math.floor((297-TOP-BOT)/k);
   const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<800;
-  let first=true;
+  let first=true,open=false,y=0;
   try{
     await document.fonts.ready;
     for(let n=0;n<pages.length;n++){
       host.innerHTML='<div class="bk"></div>'; const pg=pages[n].cloneNode(true); host.firstChild.appendChild(pg);
       await new Promise(r=>setTimeout(r,30));
-      const H=Math.ceil(pg.getBoundingClientRect().height), top0=pg.getBoundingClientRect().top;
+      let H=Math.ceil(pg.getBoundingClientRect().height); const top0=pg.getBoundingClientRect().top;
       const maxArea=isMobile?9e6:2.4e7; const sc=Math.max(0.8,Math.min(1.6,Math.sqrt(maxArea/(W*H))));
       const cv=await html2canvas(pg,{scale:sc,backgroundColor:"#fffdf9",scrollX:0,scrollY:0,windowWidth:W,useCORS:true,logging:false});
       const isCover=pg.classList.contains("cover");
-      if(isCover){ if(!first)pdf.addPage(); first=false; pdf.addImage(cv.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,297); }
+      if(isCover){ if(!first)pdf.addPage(); first=false; pdf.addImage(cv.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,297); open=false; }
       else{
+        /* точки разрыва: границы строк текста, концы блоков, начала заголовков */
         const cand=[H];
-        pg.querySelectorAll("p,li,blockquote,.base,.reco,tr,table,.en,ol,ul,svg").forEach(e=>cand.push(Math.round(e.getBoundingClientRect().bottom-top0)+6));
-        pg.querySelectorAll("h2,h3,h4,.orn").forEach(e=>cand.push(Math.round(e.getBoundingClientRect().top-top0)-4));
-        cand.sort((a,b)=>a-b);
+        const tw=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT),rg=document.createRange();let tn;
+        while((tn=tw.nextNode())){if(!tn.nodeValue.trim())continue;rg.selectNodeContents(tn);for(const r of rg.getClientRects())cand.push(Math.round(r.bottom-top0)+3);}
+        pg.querySelectorAll("p,li,blockquote,.base,.reco,tr,table,.en,ol,ul,svg,.learnbox,.pcb").forEach(e=>cand.push(Math.round(e.getBoundingClientRect().bottom-top0)+6));
+        const heads=[];pg.querySelectorAll("h2,h3,h4,.orn").forEach(e=>{const t=Math.round(e.getBoundingClientRect().top-top0)-4;heads.push(t);cand.push(t);});
+        /* не резать небольшие блоки и не оставлять заголовок внизу страницы */
+        const keep=[];pg.querySelectorAll(".learnbox,.pcb,table,svg,blockquote,.base,.en").forEach(e=>{const r=e.getBoundingClientRect(),a=r.top-top0,b=r.bottom-top0;if(b-a<USE*0.6)keep.push([a,b]);});
+        pg.querySelectorAll("h2,h3,h4,.orn").forEach(e=>{const r=e.getBoundingClientRect(),a=r.top-top0;keep.push([a-2,r.bottom-top0+60]);});
+        const ok=c=>!keep.some(([a,b])=>c>a+1&&c<b-1);
+        const C=[...new Set(cand)].filter(c=>c>0&&c<=H&&(c===H||ok(c))).sort((x,y)=>x-y);
         let start=0;
+        { const fe=pg.firstElementChild,le=pg.lastElementChild; if(fe&&le){ start=Math.max(0,Math.round(fe.getBoundingClientRect().top-top0)-12); const hb=Math.round(le.getBoundingClientRect().bottom-top0)+14; if(hb<H&&hb>start) H=hb; } }
         while(start<H-4){
-          let end=start+USE;
-          if(end>=H) end=H; else { let best=0; for(const c of cand){ if(c>start+150&&c<=end) best=c; } if(best) end=best; }
+          if(!open){ if(!first)pdf.addPage(); first=false; pdf.setFillColor(255,253,249); pdf.rect(0,0,210,297,"F"); y=0; open=true; }
+          const avail=USE-y;
+          if(y>0&&avail<Math.min(H-start,260)){ open=false; continue; }
+          let end=start+avail;
+          if(end>=H) end=H; else { let best=0; for(const c of C){ if(c>start+40&&c<=end) best=c; } if(best) end=best; else if(y>0){ open=false; continue; } }
           const sh=Math.round((end-start)*sc), sl=document.createElement("canvas"); sl.width=cv.width; sl.height=Math.max(1,sh);
           const cx=sl.getContext("2d"); cx.fillStyle="#fffdf9"; cx.fillRect(0,0,sl.width,sl.height); cx.drawImage(cv,0,Math.round(start*sc),cv.width,sh,0,0,cv.width,sh);
-          if(!first)pdf.addPage(); first=false;
-          pdf.setFillColor(255,253,249); pdf.rect(0,0,210,297,"F");
-          pdf.addImage(sl.toDataURL("image/jpeg",0.88),"JPEG",0,TOP,210,(end-start)*k);
-          sl.width=sl.height=0; start=end;
+          pdf.addImage(sl.toDataURL("image/jpeg",0.88),"JPEG",0,TOP+y*k,210,(end-start)*k);
+          sl.width=sl.height=0; y+=end-start; start=end;
+          if(start<H-4) open=false;
         }
+        y+=24; if(y>USE-120) open=false;
       }
       cv.width=cv.height=0;
       bar.style.width=Math.round((n+1)/pages.length*100)+"%";
