@@ -2169,13 +2169,19 @@ function codesExtra(list){
     debt.data+=` Debt-repayment circle (lesson 17): ${cols.map(c=>c[0]+"="+c[1]+" ("+c[2]+")").join(", ")}.`; debt.m+=" Debt-repayment circle (lesson 17): draw a circle with 8 coloured sectors (month blue, year lilac, soul pink, heart red, surname orange, patronymic yellow, day green, name light-blue), write the numbers, the date of making in the centre; only on a new moon; keep in the wallet, don't take it out, away from other eyes.";}
   return list;
 }
+function progClean(k,t){t=String(t||"").replace(/\r/g,"");
+  let name="";const m=t.match(/^\s*([^()\n]{3,70}?)\s*\(\s*\d+\s*-\s*\d+\s*-\s*\d+\s*\)/);if(m){name=m[1].trim();t=t.slice(m[0].length);}
+  t=t.replace(/[\s.]*[А-ЯЁA-Za-zа-яё][^.!?()\n]{2,70}\(\s*\d+\s*-\s*\d+\s*-\s*\d+\s*\)\s*$/,".");
+  t=t.replace(/\s*(Сильные стороны|Возможные проблемы|Рекомендации|Проявления|Как проработать)\s*:\s*/g,(x,l)=>`\n\n**${l}:** `);
+  name=name?name.charAt(0).toUpperCase()+name.slice(1).toLowerCase():"";
+  return `**Программа в твоей матрице${name?": «"+name+"»":""} (${k}).**\n\n`+t.trim();}
 function findPrograms(M){const rays=[["A","A2","A1"],["B","B2","B1"],["C","C2","C1"],["D","D2","D1"],["F","F2","F1"],["G","G2","G1"],["H","H2","H1"],["I","I2","I1"],["A1","E","C1"],["B1","E","D1"],["D1","D2","D"]];const out=[];
   rays.forEach(r=>{const v=r.map(x=>M[x]);[v.join("-"),v.slice().reverse().join("-")].forEach(k=>{if(KM.PROG[k]&&!out.some(o=>o.k===k))out.push({k,where:r.join("-")});});});return out;}
 const km=(g,n,cap)=>((KM[g]&&KM[g][String(n)])||"").slice(0,cap||7000);
 function forecast3(age){const M=S.M,e1=ageEnergy(M,age),opp=age<40?age+40:age-40,e2=ageEnergy(M,opp),e3=R(e1+e2);return {e1,e2,e3,opp};}
 function enrich(list){
   const M=S.M,ty=S.type,J=(...a)=>a.filter(Boolean).join("\n---\n");
-  const progs=findPrograms(M), progTxt=progs.map(p=>`[${p.k} on ${p.where}]\n`+KM.PROG[p.k].slice(0,4000)).join("\n---\n");
+  const progs=findPrograms(M), progTxt=progs.map(p=>progClean(p.k,KM.PROG[p.k].slice(0,4000))).join("\n---\n");
   const set=(id,fn,extra)=>{const s=list.find(x=>x.id===id);if(!s)return;const old=s.know;s.know=()=>J(old?old():"",fn());if(extra)s.f=(s.f||"")+" "+extra;};
   if(ty==="adult"&&S.form.gender==="f"&&!list.some(x=>x.id==="sex")){const i=list.findIndex(x=>x.id==="love");list.splice(i+1,0,{id:"sex",t:L3("Женская сексуальность","Feminine sexuality","Әйел сексуалдылығы"),en:[{l:L3("Зона комфорта","Comfort zone","Жайлылық аймағы"),v:M.E},{l:L3("Начало кармического хвоста","Start of the karmic tail","Кармалық құйрықтың басы"),v:M.D}],f:""});}
   if(S.d1&&(ty==="adult"||ty==="forecast")){const age=ageOf(S.d1),a=forecast3(age),b=forecast3(age+1);
