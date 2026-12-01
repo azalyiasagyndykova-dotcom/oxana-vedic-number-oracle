@@ -149,17 +149,23 @@ svg.wheel{width:100%;height:auto}
 .bk p,.bk li,.bk blockquote,.bk h4{page-break-inside:avoid;break-inside:avoid}
 .bk h2{font-family:'Cormorant Garamond',serif;font-size:34px;color:#4a2b5c;margin:0 0 6px;page-break-after:avoid}
 .bk h3{font-family:'Cormorant Garamond',serif;color:#4a2b5c;page-break-after:avoid}
-.bk .cover{height:1123px;padding:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#6b3f84 0%,#3a1f4a 60%,#24132e 100%);color:#f6ead2;text-align:center;position:relative;overflow:hidden}
-.bk .cover .frame{position:absolute;inset:34px;border:1.5px solid rgba(217,189,133,.7);border-radius:6px}
-.bk .cover .frame2{position:absolute;inset:44px;border:.5px solid rgba(217,189,133,.4);border-radius:4px}
+.bk .cover{height:1123px;padding:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 28%,#fffdf9 0%,#f7f0e5 55%,#ecdfcb 100%);color:#4a2b5c;text-align:center;position:relative;overflow:hidden}
+.bk .cover .frame{position:absolute;inset:34px;border:1.5px solid rgba(184,145,74,.75);border-radius:6px}
+.bk .cover .frame2{position:absolute;inset:44px;border:.5px solid rgba(184,145,74,.45);border-radius:4px}
 .bk .cover .in{position:relative;z-index:2;padding:0 90px}
-.bk .cover .k{letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:#d9bd85}
-.bk .cover .tt{font-family:'Cormorant Garamond',serif;font-size:62px;line-height:1.05;margin:18px 0 6px;color:#fff}
-.bk .cover .st{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#e9d9b5}
-.bk .cover .nm{font-family:'Cormorant Garamond',serif;font-size:46px;color:#fff;margin-top:60px;line-height:1.15}
-.bk .cover .dt{font-size:18px;letter-spacing:.2em;color:#d9bd85;margin-top:8px}
-.bk .cover .bt{position:absolute;bottom:70px;left:0;right:0;z-index:2;font-size:14px;color:#e9d9b5;letter-spacing:.08em}
-.bk .cover .bt b{font-family:'Cormorant Garamond',serif;font-size:22px;color:#fff;letter-spacing:.02em;display:block}
+.bk .cover .k{letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:#b8914a}
+.bk .cover .tt{font-family:'Cormorant Garamond',serif;font-size:62px;line-height:1.05;margin:18px 0 6px;color:#4a2b5c}
+.bk .cover .st{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#6b3f84}
+.bk .cover .nm{font-family:'Cormorant Garamond',serif;font-size:46px;color:#2b2233;margin-top:46px;line-height:1.15}
+.bk .cover .dt{font-size:18px;letter-spacing:.2em;color:#b8914a;margin-top:8px}
+.bk .cover .bt{position:absolute;bottom:70px;left:0;right:0;z-index:2;font-size:14px;color:#6d6275;letter-spacing:.08em}
+.bk .cover .bt b{font-family:'Cormorant Garamond',serif;font-size:22px;color:#4a2b5c;letter-spacing:.02em;display:block}
+.bk .cover .orn{color:#b8914a}
+.bk .cover .learn{margin:38px auto 0;max-width:540px;text-align:left;border-top:1px solid rgba(184,145,74,.45);padding-top:22px}
+.bk .cover .learn .lh{text-align:center;letter-spacing:.25em;text-transform:uppercase;font-size:11.5px;color:#b8914a;margin-bottom:12px}
+.bk .cover .learn ul{list-style:none;margin:0;padding:0}.bk .cover .learn li{font-size:15px;line-height:1.5;color:#2b2233;padding-left:22px;position:relative;margin:7px 0}
+.bk .cover .learn li:before{content:"✦";position:absolute;left:0;color:#b8914a;font-size:12px;top:3px}
+.bk .learnbox{background:#f7f0e5;border:1px solid #e8dfd2;border-radius:14px;padding:18px 22px;margin-top:14px}
 .bk .orn{color:#b8914a;text-align:center;letter-spacing:.6em;margin:10px 0 18px}
 .bk .toc li{margin:4px 0}
 .bk .en span{background:#f4ecf7}
@@ -326,9 +332,9 @@ const LNAME={ru:"Russian",en:"English",kz:"Kazakh"};
 
 /* ================= TYPES ================= */
 const TYPES={
-adult:{ico:"🔮",ru:["Взрослая матрица","Глубокий анализ на 80–100 страниц: характер, таланты, карма, род, деньги, отношения, предназначение, прогноз на 2 года.","80–100 стр."],en:["Adult matrix","An 80–100 page deep analysis: character, talents, karma, ancestry, money, relationships, purpose, a 2-year forecast.","80–100 pages"],kz:["Ересектер матрицасы","80–100 беттік терең талдау: мінез, талант, карма, әулет, ақша, қарым-қатынас, мақсат, 2 жылдық болжам.","80–100 бет"]},
+adult:{ico:"🔮",ru:["Взрослая матрица","Глубокий анализ на ~50 страниц: характер, таланты, карма, род, деньги, отношения, предназначение, прогноз на 2 года.","≈ 50 стр."],en:["Adult matrix","An ~50 page deep analysis: character, talents, karma, ancestry, money, relationships, purpose, a 2-year forecast.","~50 pages"],kz:["Ересектер матрицасы","~50 беттік терең талдау: мінез, талант, карма, әулет, ақша, қарым-қатынас, мақсат, 2 жылдық болжам.","~50 бет"]},
 child:{ico:"🌱",ru:["Детская матрица","Зеркало Души ребёнка — разбор для родителей: таланты, эмоции, родовые программы, воспитание без ломки.","для родителей"],en:["Child's matrix","A mirror of the child's Soul — a reading for parents: talents, emotions, ancestral programs, gentle upbringing.","for parents"],kz:["Балалар матрицасы","Бала Жанының айнасы — ата-аналарға арналған талдау: талант, эмоция, әулет бағдарламалары, тәрбие.","ата-аналарға"]},
-compat:{ico:"💞",ru:["Матрица совместимости","Глубокий анализ на 45–60 страниц: динамика пары, финансы союза, карма, задачи и ценность пары.","45–60 стр."],en:["Compatibility matrix","A 45–60 page deep analysis: couple dynamics, finances of the union, karma, tasks and value of the couple.","45–60 pages"],kz:["Үйлесімділік матрицасы","45–60 беттік терең талдау: жұптың динамикасы, қаржысы, кармасы, міндеттері мен құндылығы.","45–60 бет"]},
+compat:{ico:"💞",ru:["Матрица совместимости","Глубокий анализ на ~35 страниц: динамика пары, финансы союза, карма, задачи и ценность пары.","≈ 35 стр."],en:["Compatibility matrix","A ~35 page deep analysis: couple dynamics, finances of the union, karma, tasks and value of the couple.","~35 pages"],kz:["Үйлесімділік матрицасы","~35 беттік терең талдау: жұптың динамикасы, қаржысы, кармасы, міндеттері мен құндылығы.","~35 бет"]},
 forecast:{ico:"📅",ru:["Прогноз на год","Отдельный глубокий разбор года: ключевые периоды, энергии каждого месяца, когда действовать и когда отдыхать.","отдельный файл"],en:["Year forecast","A separate deep reading of the year: key periods, each month's energy, when to act and when to rest.","separate file"],kz:["Жыл болжамы","Жылдың жеке терең талдауы: негізгі кезеңдер, әр айдың энергиясы, қашан әрекет ету керек.","бөлек файл"]},
 business:{ico:"💼",ru:["Бизнес","Отдельный разбор для бизнеса: ваша роль, ниша, деньги в деле, команда, продажи, риски и план на 90 дней.","отдельный файл"],en:["Business","A separate business reading: your role, niche, money in business, team, sales, risks and a 90-day plan.","separate file"],kz:["Бизнес","Бизнеске арналған бөлек талдау: рөліңіз, ниша, ақша, команда, сату, тәуекел және 90 күндік жоспар.","бөлек файл"]},
 numerology:{ico:"🔢",ru:["Нумерология","Отдельный глубокий разбор по вашему курсу: квадрат Пифагора, возраст души, ядро личности, ведическая, кармическая, тибетская и денежная нумерология, графики Судьбы и Воли, вершины, прогноз и здоровье.","отдельный файл"],en:["Numerology","A separate deep reading from your course: Pythagoras square, soul age, numerological core, Vedic, karmic, Tibetan and money numerology, Fate and Will graphs, pinnacles, forecast and health.","separate file"],kz:["Нумерология","Бөлек терең талдау: Пифагор шаршысы, жан жасы, тұлға ядросы, ведалық, кармалық, тибеттік және ақша нумерологиясы, болжам.","бөлек файл"]},
@@ -2226,15 +2232,25 @@ $("#genAll").onclick=async()=>{
 };
 
 /* ================= BOOK / EXPORT ================= */
+const LEARN={adult:["кто вы по природе и в чём ваша сила","ваши таланты и как их монетизировать","карма прошлого и родовые сценарии","денежный канал и канал отношений","предназначение и ключевые годы жизни","рекомендации: практики, аффирмации, книги"],
+child:["истинную природу и таланты ребёнка","как он(а) проживает эмоции и что его наполняет","родовые программы и что важно не передать","как воспитывать, не ломая","будущие профессии и задачи Души","советы для мамы и папы"],
+compat:["энергию вашей пары и зачем вы встретились","зону комфорта и сильные стороны союза","финансовый потенциал пары","корни конфликтов и как их проходить","совместимость по числам","прогноз для пары и рекомендации"],
+forecast:["главную энергию года","уроки, риски и возможности","прогноз по каждому месяцу","периоды роста, отдыха и перемен","деньги и отношения в этом году","план и практики на год"],
+business:["вашу роль в бизнесе и нишу","денежный поток в деле","команду и партнёров","число компании, названия и адреса","риски и точки роста","план на 90 дней"],
+brand:["кем вы рождены быть в публичности","о чём говорить и как звучать","вашу аудиторию","как монетизировать себя","что мешает проявляться","план продвижения"],
+numerology:["характер по квадрату Пифагора","возраст души и профессиональный вектор","ядро личности и ведические числа","кармические задачи и вершины жизни","деньги, здоровье и любовь по числам","прогноз на год и месяцы"],
+childname:["код сущности ребёнка","значение и число выбранных имён","какие имена поддерживают ребёнка","советы по выбору имени"],
+codes:["ваши удачные цифры и цвет","финансовый код и код миллионера","код любви","код выхода из долгов","как применять коды в жизни"]};
+function learnList(ty){return (LEARN[ty]||[]);}
 function bookHtml(filterIds){
   const ty=S.type,x=TYPES[ty][LANG]||TYPES[ty].ru, i=insta();
   let secs=sections(); if(filterIds) secs=secs.filter(s=>filterIds.includes(s.id));
   const title=filterIds?secs.map(s=>s.t).join(" · "):x[0];
   let h=`<div class="bk"><div class="pg cover"><div class="frame"></div><div class="frame2"></div><div class="in">
    <div class="k">${esc(t("appTitle"))}</div><div class="tt">${esc(title)}</div><div class="st">${esc(L3("Ваш личный ключ к силе, ясности и трансформации","Your personal key to strength, clarity and transformation","Күшке, айқындыққа және өзгеріске жеке кілтіңіз"))}</div>
-   <div class="orn">✦ ✦ ✦</div><div class="nm">${esc(clientTitle())}</div><div class="dt">${esc(clientDate())}</div></div>
+   <div class="orn">✦ ✦ ✦</div><div class="nm">${esc(clientTitle())}</div><div class="dt">${esc(clientDate())}</div>${!filterIds&&LANG==="ru"&&learnList(ty).length?`<div class="learn"><div class="lh">Что вы узнаете</div><ul>${learnList(ty).map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join("")}</ul></div>`:""}</div>
    <div class="bt"><b>${AUTHOR}</b>${i?esc(i):""}</div></div>`;
-  h+=`<div class="pg pb"><h2>${esc(t("aboutH"))}</h2><div class="orn">✦</div><div class="letter">${t("aboutTxt")}</div><h2 style="margin-top:30px">${esc(t("whatH"))}</h2><div class="letter">${t("whatTxt")}</div>
+  h+=`<div class="pg pb"><h2>${esc(t("aboutH"))}</h2><div class="orn">✦</div><div class="letter">${t("aboutTxt")}</div><h2 style="margin-top:30px">${esc(t("whatH"))}</h2><div class="letter">${t("whatTxt")}</div>${LANG==="ru"&&learnList(ty).length?`<h2 style="margin-top:30px">Ваш разбор: ${esc(x[0])}</h2><div class="letter"><p>${esc(x[1]).replace(/\s*на ~?\d+(?:[–-]\d+)? страниц/,"")}</p></div><div class="learnbox"><b>В этом разборе вы узнаете:</b><ul>${learnList(ty).map(z=>`<li>${esc(z.charAt(0).toUpperCase()+z.slice(1))}</li>`).join("")}</ul></div>`:""}
    ${secs.length>1?`<h2 style="margin-top:30px">${esc(t("toc"))}</h2><ol class="toc">${secs.map(s=>`<li>${esc(s.t)}</li>`).join("")}</ol>`:""}</div>`;
   h+=`<div class="pg pb"><h2>${esc(L3("Ваша матрица","Your matrix","Сіздің матрицаңыз"))}</h2><div style="width:520px;margin:10px auto">${svgMatrix(S.M)}</div><table class="kv">${$("#kv").innerHTML}</table></div>`;
   let grp="",glen=0;const flush=()=>{if(grp){h+=`<div class="pg pb">${grp}</div>`;grp="";glen=0;}};
