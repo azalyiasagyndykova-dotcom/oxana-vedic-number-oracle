@@ -838,6 +838,9 @@ function extraCourse(id){
   }
   if(ty==="child"&&id==="parent") return J("**Практика прощения родителей (для мамы и папы)**\n\n"+PRAC.forgive);
   if(ty==="numerology"){
+    if(id==="pinn") return nmPinn(numerAll());
+    if(id==="lovenum") return nmLove(Object.assign({},numerAll(),nxAll()));
+    if(id==="pair") return nmPair();
     const sx=sections().find(x=>x.id===id); if(sx&&sx.nx) return sx.nx();
     const k=numerAll(),p=k.p,K=x=>KNOW[x]||"";
     if(id==="psy") return [1,2,3,4,5,6,7,8,9].map(dg=>{let n=p.cnt[dg];if(!n)return K("cell"+dg+"-нет");for(;n>0;n--){if(KNOW["cell"+String(dg).repeat(n)])return KNOW["cell"+String(dg).repeat(n)];}return "";}).filter(Boolean).join("\n\n");
@@ -1479,7 +1482,7 @@ function libAll(){
 }
 function courseOn(){try{return localStorage.getItem("az_course")!=="0";}catch(e){return true;}}
 function introCut(t){t=String(t||"");const m=t.slice(40).search(/\(\d{1,2}\)|\n\s*\d{1,2}\s+[А-ЯЁ]{3,}|Аркан\s*\d|\n\s*\d{1,2}\s*(?:ЭНЕРГИЯ|Аркан)|\n\s*\d{1,2}\.\s+[А-ЯЁ]/);return m>=0?t.slice(0,40+m):t;}
-function courseClean(t){return String(t||"").replace(/\r/g,"").replace(/\n-{3}\n/g,"\n\n").replace(/[ \t]+/g," ").replace(/([^.!?:;»)\n])\n(?=[а-яёa-z0-9«(,–-])/g,"$1 ").replace(/^\s*[•●▪]\s*/gm,"- ").replace(/\n{3,}/g,"\n\n").trim();}
+function courseClean(t){return String(t||"").replace(/\r/g,"").replace(/\n-{3}\n/g,"\n\n").replace(/[ \t]+/g," ").replace(/([^.!?:;»)\n])\n(?=[а-яёa-z0-9«(,–]|-(?!\s))/g,"$1 ").replace(/^\s*[•●▪]\s*/gm,"- ").replace(/\n{3,}/g,"\n\n").trim();}
 /* ================= СОВМЕСТИМОСТЬ: только энергии пары и рекомендации ================= */
 const CP_KARM=[null,
 "В союзе стоит вопрос лидерства. Договоритесь, кто за что отвечает, — и в семье будет мир; борьба за власть разрушает близость.",
@@ -1567,6 +1570,37 @@ function compatClean(t){
       return true;})
     .join("\n\n");
 }
+/* ================= НУМЕРОЛОГИЯ: свои тексты без методики ================= */
+const NM_PEAK={1:"время самостоятельности и лидерства: учись принимать решения и идти первым",2:"время партнёрства и терпения: успех приходит через людей, дипломатию и союзы",3:"время творчества и самовыражения: общение, красота, слово и радость",4:"время труда и фундамента: дом, порядок, профессия, стабильный доход",5:"время перемен и свободы: переезды, новые люди, смелые решения",6:"время семьи и ответственности: забота о близких, дом, брак, дети",7:"время мудрости и внутреннего роста: учёба, анализ, духовный поиск",8:"время силы и денег: карьера, власть, крупные проекты и достаток",9:"время служения и завершений: отдавать, прощать, делиться опытом",11:"время вдохновения и миссии: интуиция, духовное лидерство, свет для других",22:"время больших построек: масштабные проекты, которые останутся после тебя"};
+const NM_TRIAL={0:"испытание выбора: все пути открыты, важно не распыляться и выбрать своё",1:"испытание силы воли: не подавлять других и не позволять подавлять себя",2:"испытание чувствительности: не обижаться и не зависеть от чужого мнения",3:"испытание самовыражения: не прятать себя и не уходить в болтовню",4:"испытание дисциплины: доводить дела до конца, не лениться и не упрямиться",5:"испытание свободы: не бежать от ответственности и не бросаться в крайности",6:"испытание заботы: не контролировать близких и не жертвовать собой",7:"испытание доверия: открываться людям и Богу, не уходить в одиночество",8:"испытание деньгами и властью: честность, щедрость и баланс работы и жизни"};
+function nmPinn(k){
+  return k.pin.map((x,i)=>{const p=+x[0],c=+x[1];
+    return `**${i+1}-й период (${x[2]} лет): вершина ${p}, испытание ${c}**\n\n- **Задача периода:** ${NM_PEAK[p]||NM_PEAK[r9(p)]}.\n- **Испытание:** ${NM_TRIAL[c]!=null?NM_TRIAL[c]:NM_TRIAL[r9(c)]}.`+(i===k.pinNow?"\n\n*Это твой период сейчас — опирайся на его задачу в решениях этого года.*":"");}).join("\n\n");
+}
+function nmLove(k){
+  const fav=k.marr.filter(x=>x.v>=6).map(x=>x.age), now=k.age, next=fav.find(a=>a>=now);
+  let t=`**Годы, благоприятные для брака:** ${fav.length?fav.join(", "):"явных пиков нет — союз строится осознанно, в любое время"}.`+(next?` Ближайший благоприятный возраст — **${next}**.`:"")+
+   `\n\n- **Периоды с низкой энергией брака:** время первой влюблённости и уроков; союзы бывают яркими, но неустойчивыми.\n- **Средние периоды:** брак возможен, но чаще по расчёту или «потому что пора» — важно честно спросить себя, чего хочешь.\n- **Благоприятные периоды:** лучшее время для свадьбы и духовной связи — союз получается глубоким и тёплым.`;
+  if(k.eg) t+=`\n\n**Энергия отношений в этом году: ${k.eg}.** `+String((NX.EG||{})[String(k.eg)]||"").trim();
+  if(k.st){const lvl=v=>v>=200?"высокая":v>=60?"средняя":"невысокая";
+    t+=`\n\n**Стабильность пары.** Бытовая стабильность: у тебя ${lvl(k.st.bs1)}, у партнёра ${lvl(k.st.bs2)}. Духовная: у тебя ${lvl(k.st.ds1)}, у партнёра ${lvl(k.st.ds2)}.`+
+     "\n\n"+(k.st.bss>=1&&k.st.bss<=60?`- **Первый бытовой кризис** — примерно на **${k.st.bss}-м году** брака. Заранее договоритесь о быте, деньгах и ролях.\n`:`- **Бытовая устойчивость высокая:** серьёзного бытового кризиса в обозримом будущем не видно.\n`)+
+     (k.st.dss>=1&&k.st.dss<=60?`- **Первый духовный кризис** — примерно на **${k.st.dss}-м году**. Помогут общие цели, путешествия и разговоры о смысле.\n`:`- **Духовная близость устойчива:** глубокого кризиса в обозримом будущем не видно.\n`)+
+     (k.st.oss>=50?`- **Интерес друг к другу:** очень высокий запас — прекрасный показатель долгого союза.`:`- **Интерес друг к другу:** около **${Math.max(1,k.st.oss)} лет** — подпитывайте его новизной и общими проектами.`);}
+  else t+=`\n\n*Чтобы увидеть стабильность пары и кризисные годы брака, впиши дату рождения партнёра.*`;
+  return t;
+}
+function nmPair(){
+  const pd=parseDate(S.form.pdob); if(!pd) return "";
+  const a=S.d1.d,b=pd.d,man=S.form.gender==="m"?a:b,wom=S.form.gender==="m"?b:a,x=arc22(man+wom),y=arc22(x+man),z=arc22(wom+y),t=arc22(x+y+z),rom=arc22(man+wom+6);
+  const me=S.form.gender==="m"?y:z, pa=S.form.gender==="m"?z:y, L=(n,lab,txt)=>`**${lab}: ${n} «${cpN(n)}».** ${txt}`, af=(ARC.ru[t]||[])[4];
+  return [L(x,"Общая энергия союза",CP_KARM[x]),L(me,"Что получаешь от союза ты",CP_KARM[me]),L(pa,"Что получает партнёр",CP_KARM[pa]),L(t,"Итог отношений",CP_KARM[t]),L(rom,"Романтическая энергия пары",CP_ROM[rom]),
+    `**Рекомендация Азалии:** держите курс на энергию «${cpN(t)}». Раз в неделю — честный разговор о том, что сейчас важно каждому, и одно свидание только для двоих.`+(af?`\n\n> ${af}`:"")].join("\n\n");
+}
+function capsFix(l){const s=l.trim(),let_=s.replace(/[^А-ЯЁа-яё]/g,"");if(let_.length>=6&&!/[а-яё]/.test(s)){const x=s.toLowerCase().replace(/(\S)«/g,"$1 «").replace(/\.\s+([а-яё])/g,(m,c)=>". "+c.toUpperCase()).replace(/[.\s]+$/,"");return "**"+x.charAt(0).toUpperCase()+x.slice(1)+"**";}return l;}
+function methodClean(t){
+  return String(t||"").split(/\n{2,}/).map(p=>p.replace(/\((?:гласные|сумма|согласные|точка|линия)[^)]*\)/gi,"").split("\n").filter(l=>!/Приложение к Занятию|Занятие №|Занятию №/i.test(l)).map(capsFix).filter(l=>!/Пример[.:]|Формул|отнимаем|Складываем|Выполним расч|Запишем итог|Получаем:|Узнаем ее|Смотрим в таблиц|\d\s*[x×*]\s*\d+\s*[x×*]\s*\d+\s*=|\d\s*[+−]\s*\d+\s*=\s*\d/i.test(l)).join("\n")).filter(p=>p.trim()).join("\n\n");
+}
 function libText(id){if(id==="sex"&&S.M)return sxText(S.M);if(!LIBCACHE)LIBCACHE=libAll();let t=LIBCACHE[id]||"";
   if(S.type==="childname"||(S.type==="business"&&["comp","cname","addr","founders","staff","magic"].includes(id))){const x=extraCourse(id);return [t,x].filter(Boolean).join("\n\n");}
   if(S.type==="compat"&&id==="numpair") return [t,cpNumpair()].filter(Boolean).join("\n\n");
@@ -1575,6 +1609,7 @@ function libText(id){if(id==="sex"&&S.M)return sxText(S.M);if(!LIBCACHE)LIBCACHE
     const x=extraCourse(id); if(x) c=(c?c+"\n\n":"")+courseClean(x);
     const cap=(window.COURSECAP||{})[S.type]; if(cap&&c.length>cap){const cut=c.lastIndexOf("\n",cap);c=c.slice(0,cut>cap*0.6?cut:cap);}
     if(S.type==="compat") c=compatClean(c);
+    if(S.type==="numerology"||S.type==="business") c=methodClean(c);
     if(c) t+=(t?"\n\n### Подробная расшифровка\n\n":"")+c;}
   return t;}
 
